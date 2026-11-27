@@ -13,7 +13,8 @@ log_path="${config_dir}/ddc-input-hotkeys.log"
 launch_domain="gui/$(id -u)"
 
 cd "${project_dir}"
-swift build -c release
+# The pinned AppleSiliconDDC has a header-only target that Swift Build tries to link as an object.
+swift build -c release --build-system native --disable-automatic-resolution
 
 mkdir -p "${install_dir}" "${config_dir}" "${launch_agents_dir}"
 install -m 755 ".build/release/${binary_name}" "${binary_path}"

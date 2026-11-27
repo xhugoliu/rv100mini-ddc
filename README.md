@@ -1,12 +1,13 @@
 # DDC Input Hotkeys
 
-A small, native macOS command-line tool and global-hotkey daemon that changes an
-external monitor's input through DDC/CI. It targets Apple Silicon Macs and does
-not need BetterDisplay, a menu-bar item, or Accessibility permission.
+Press `Ctrl+Alt+;` on the computer currently displayed to switch the RV100mini.
+Use Control and Option on the Mac. The Mac background service sends the display
+to USB-C and the Windows notification-area app sends it back to HDMI.
 
 The runtime is intentionally narrow: it only sends MCCS input-source VCP `0x60`.
-The low-level I²C/DDC transport comes from the MIT-licensed
-[AppleSiliconDDC](https://github.com/waydabber/AppleSiliconDDC) package.
+The Mac uses the MIT-licensed
+[AppleSiliconDDC](https://github.com/waydabber/AppleSiliconDDC) package for
+low-level I²C/DDC transport. Windows uses the Windows monitor configuration API.
 
 The complete RV100mini hardware identification, VCP experiments, confirmed
 private input mappings, and known inactive-port limitation are recorded in the
@@ -15,7 +16,7 @@ private input mappings, and known inactive-port limitation are recorded in the
 ## Build and inspect
 
 ```sh
-swift build -c release
+swift build -c release --build-system native --disable-automatic-resolution
 .build/release/ddc-input-hotkeys list
 .build/release/ddc-input-hotkeys sources
 ```
@@ -29,11 +30,7 @@ in its capabilities string:
 - DisplayPort = `6` (inferred; awaiting a live DP device)
 - USB-C = `7` (confirmed)
 
-The example configuration is already set up for this monitor:
-
-- Control-Option-1 to HDMI
-- Control-Option-2 to DisplayPort
-- Control-Option-3 to USB-C
+The Mac example configuration binds `Control+Option+;` to USB-C (`7`).
 
 You can test the confirmed inputs directly:
 
@@ -56,8 +53,8 @@ Many USB-C monitor inputs identify themselves as DisplayPort. Raw decimal or
 hexadecimal codes are accepted in both the CLI and configuration file.
 
 ```sh
-.build/release/ddc-input-hotkeys set hdmi1 --display RV100mini
-.build/release/ddc-input-hotkeys set displayport1 --display RV100mini
+.build/release/ddc-input-hotkeys set hdmi1 --display "Other Monitor"
+.build/release/ddc-input-hotkeys set displayport1 --display "Other Monitor"
 ```
 
 Some monitors stop accepting commands from a port after switching away from it.
@@ -73,7 +70,7 @@ cp config.example.json "$HOME/Library/Application Support/DDCInputHotkeys/config
 .build/release/ddc-input-hotkeys daemon
 ```
 
-Supported keys are `0`-`9`, `A`-`Z`, and `F1`-`F20`. Supported modifiers are
+Supported keys are `0`-`9`, `A`-`Z`, `;`, and `F1`-`F20`. Supported modifiers are
 `command`, `control`, `option`, and `shift`.
 
 ## Start automatically at login
@@ -92,6 +89,20 @@ To remove the daemon and binary while preserving configuration:
 
 ```sh
 ./scripts/uninstall.sh
+```
+
+## Windows
+
+Open `RV100miniHotkey.exe` on the Windows laptop. It starts for the current user
+and enables sign-in startup. With the RV100mini displaying USB-C, press
+`Ctrl+Alt+;` to select HDMI (`5`). Use the notification-area icon to exit or
+disable sign-in startup.
+
+Build the executable with Zig. The script writes it to
+`.build/windows/RV100miniHotkey.exe`.
+
+```sh
+./scripts/build-windows.sh
 ```
 
 ## License note

@@ -1,4 +1,5 @@
 import AppleSiliconDDC
+import AppKit
 import Carbon.HIToolbox
 import Darwin
 import Foundation
@@ -162,13 +163,17 @@ final class HotKeyDaemon {
 
     private init() {}
 
+    @MainActor
     func run(configuration: Configuration) throws -> Never {
+        let application = NSApplication.shared
+        application.setActivationPolicy(.prohibited)
+        let eventTarget = GetApplicationEventTarget()
         var eventType = EventTypeSpec(
             eventClass: OSType(kEventClassKeyboard),
             eventKind: UInt32(kEventHotKeyPressed)
         )
         let handlerStatus = InstallEventHandler(
-            GetApplicationEventTarget(),
+            eventTarget,
             { _, event, _ in
                 HotKeyDaemon.shared.handle(event: event)
             },
@@ -192,7 +197,7 @@ final class HotKeyDaemon {
                 keyCode,
                 modifiers,
                 hotKeyID,
-                GetApplicationEventTarget(),
+                eventTarget,
                 0,
                 &hotKeyReference
             )
@@ -210,8 +215,8 @@ final class HotKeyDaemon {
         }
         print("DDC input hotkeys are active. Press Control-C to stop.")
         fflush(stdout)
-        RunLoop.main.run()
-        fatalError("RunLoop exited unexpectedly")
+        application.run()
+        fatalError("Application event loop exited unexpectedly")
     }
 
     private func handle(event: EventRef?) -> OSStatus {
@@ -257,6 +262,7 @@ final class HotKeyDaemon {
             "q": kVK_ANSI_Q, "r": kVK_ANSI_R, "s": kVK_ANSI_S, "t": kVK_ANSI_T,
             "u": kVK_ANSI_U, "v": kVK_ANSI_V, "w": kVK_ANSI_W, "x": kVK_ANSI_X,
             "y": kVK_ANSI_Y, "z": kVK_ANSI_Z,
+            ";": kVK_ANSI_Semicolon,
             "f1": kVK_F1, "f2": kVK_F2, "f3": kVK_F3, "f4": kVK_F4,
             "f5": kVK_F5, "f6": kVK_F6, "f7": kVK_F7, "f8": kVK_F8,
             "f9": kVK_F9, "f10": kVK_F10, "f11": kVK_F11, "f12": kVK_F12,
@@ -337,9 +343,9 @@ Usage:
   ddc-input-hotkeys self-test
 
 Examples:
-  ddc-input-hotkeys set hdmi1 --display RV100mini
-  ddc-input-hotkeys set displayport1 --display RV100mini
-  ddc-input-hotkeys set 0x1B --display RV100mini
+  ddc-input-hotkeys set 5 --display RV100mini
+  ddc-input-hotkeys set 7 --display RV100mini
+  ddc-input-hotkeys set hdmi1 --display "Other Monitor"
 
 The daemon defaults to:
   ~/Library/Application Support/DDCInputHotkeys/config.json
@@ -347,6 +353,7 @@ The daemon defaults to:
 
 @main
 struct DDCInputHotkeysApp {
+    @MainActor
     static func main() {
         do {
             try run()
@@ -356,6 +363,7 @@ struct DDCInputHotkeysApp {
         }
     }
 
+    @MainActor
     static func run() throws {
         let arguments = Array(CommandLine.arguments.dropFirst())
         guard let command = arguments.first else {
@@ -411,6 +419,7 @@ struct DDCInputHotkeysApp {
               try InputSource.parse("usb-c").value == 0x1B,
               try InputSource.parse("0x12").value == 0x12,
               try HotKeyDaemon.keyCode(for: "1") == UInt32(kVK_ANSI_1),
+              try HotKeyDaemon.keyCode(for: ";") == UInt32(kVK_ANSI_Semicolon),
               try HotKeyDaemon.modifierFlags(for: ["control", "option"])
                   == UInt32(controlKey | optionKey) else {
             throw AppError.configInvalid("Self-test failed.")
