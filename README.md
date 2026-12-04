@@ -1,19 +1,54 @@
 # DDC Input Hotkeys
 
 Press `Ctrl+Alt+;` on the computer currently displayed to switch the RV100mini.
-Use Control and Option on the Mac. The Mac background service sends the display
-to USB-C and the Windows notification-area app sends it back to HDMI.
+Use Control and Option on the Mac. The Mac on HDMI switches the display to USB-C
+(`7`), and the Fedora GNOME computer on USB-C switches it back to HDMI (`5`).
 
 The runtime is intentionally narrow: it only sends MCCS input-source VCP `0x60`.
 The Mac uses the MIT-licensed
 [AppleSiliconDDC](https://github.com/waydabber/AppleSiliconDDC) package for
-low-level I²C/DDC transport. Windows uses the Windows monitor configuration API.
+low-level I²C/DDC transport. Linux uses [ddcutil](https://www.ddcutil.com/), and
+Windows uses the Windows monitor configuration API.
 
 The complete RV100mini hardware identification, VCP experiments, confirmed
 private input mappings, and known inactive-port limitation are recorded in the
 [Chinese experiment notes](docs/experiment-notes.zh-CN.md).
 
-## Build and inspect
+## Fedora GNOME
+
+Run these commands in the Linux desktop session while the monitor is showing
+Linux:
+
+```sh
+sudo dnf install ddcutil python3-gobject-base gtk4
+./scripts/install-linux.py
+~/.local/bin/rv100mini-input --status
+```
+
+On this setup `--status` should report `VCP 60 SNC x07`. GNOME loads the saved
+shortcut at desktop login and runs the installed command when you press
+`Ctrl+Alt+;`.
+Running `~/.local/bin/rv100mini-input` directly sends the same HDMI command.
+Linux DRM may label a USB-C DisplayPort Alt Mode connection `DP-1`. The script
+identifies the monitor by its EDID (`RVM:2441`) and looks up its current I²C bus
+each time.
+
+Fedora's `ddcutil` package loads `i2c-dev` at boot and supplies a udev rule for
+desktop user access. If `--status` reports a permission error immediately after
+installing the package, apply the rule to the existing devices and retry:
+
+```sh
+sudo udevadm trigger --settle --action=add --subsystem-match=i2c-dev
+~/.local/bin/rv100mini-input --status
+```
+
+To remove the Linux shortcut and installed command:
+
+```sh
+./scripts/install-linux.py --uninstall
+```
+
+## macOS build and inspect
 
 ```sh
 swift build -c release --build-system native --disable-automatic-resolution
