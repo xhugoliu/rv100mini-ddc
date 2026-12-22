@@ -2,7 +2,7 @@
 
 # DDC Input Hotkeys
 
-**简体中文** · [English](#en)
+<p align="center"><a href="#en">English</a></p>
 
 在当前显示画面的电脑上按下 `Ctrl+Alt+;` 即可切换 RV100mini 显示器的输入源。在 Mac 上使用 Control + Option。接入 HDMI 的 Mac 会将显示器切换到 USB-C（`7`），接入 USB-C 的 Fedora GNOME 电脑则会切换回 HDMI（`5`）。
 
@@ -129,7 +129,7 @@ cp config.example.json "$HOME/Library/Application Support/DDCInputHotkeys/config
 
 # DDC Input Hotkeys
 
-[简体中文](#zh) · **English**
+<p align="center"><a href="#zh">简体中文</a></p>
 
 Press `Ctrl+Alt+;` on the computer currently displayed to switch the RV100mini.
 Use Control and Option on the Mac. The Mac on HDMI switches the display to USB-C
