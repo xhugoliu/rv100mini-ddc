@@ -1,8 +1,19 @@
 <a id="zh"></a>
 
-# DDC Input Hotkeys
+<h1 align="center">DDC Input Hotkeys</h1>
 
-<p align="center"><a href="#en">English</a></p>
+<p align="center">
+  按下全局快捷键直接切换 <strong>RV100mini 显示器输入源</strong>的极简 DDC/CI 工具<br />
+  <sub>仅发送 VCP <code>0x60</code> · macOS AppleSiliconDDC · Fedora GNOME ddcutil · Windows 原生 API</sub>
+</p>
+
+<p align="center">
+  <strong>简体中文</strong> · <a href="#en">English</a>
+  &nbsp;&nbsp;|&nbsp;&nbsp;
+  <code>macOS</code> · <code>Linux</code> · <code>Windows</code> · <code>DDC/CI</code> · <code>MIT</code>
+</p>
+
+---
 
 在当前显示画面的电脑上按下 `Ctrl+Alt+;` 即可切换 RV100mini 显示器的输入源。在 Mac 上使用 Control + Option。接入 HDMI 的 Mac 会将显示器切换到 USB-C（`7`），接入 USB-C 的 Fedora GNOME 电脑则会切换回 HDMI（`5`）。
 
@@ -127,9 +138,20 @@ cp config.example.json "$HOME/Library/Application Support/DDCInputHotkeys/config
 
 <a id="en"></a>
 
-# DDC Input Hotkeys
+<h1 align="center">DDC Input Hotkeys</h1>
 
-<p align="center"><a href="#zh">简体中文</a></p>
+<p align="center">
+  Minimal hotkey tool to switch <strong>RV100mini display inputs</strong> via DDC/CI<br />
+  <sub>VCP <code>0x60</code> Only · macOS AppleSiliconDDC · Fedora GNOME ddcutil · Windows Monitor API</sub>
+</p>
+
+<p align="center">
+  <a href="#zh">简体中文</a> · <strong>English</strong>
+  &nbsp;&nbsp;|&nbsp;&nbsp;
+  <code>macOS</code> · <code>Linux</code> · <code>Windows</code> · <code>DDC/CI</code> · <code>MIT</code>
+</p>
+
+---
 
 Press `Ctrl+Alt+;` on the computer currently displayed to switch the RV100mini.
 Use Control and Option on the Mac. The Mac on HDMI switches the display to USB-C
